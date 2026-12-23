@@ -10,11 +10,18 @@ class ConsentLedger:
     preferences: set[str] = field(default_factory=set)
     events: list[str] = field(default_factory=list)
 
+    @staticmethod
+    def _validate_preference(preference: str) -> None:
+        if not isinstance(preference, str) or not preference.strip():
+            raise ValueError("preference must be a non-empty string")
+
     def opt_in(self, preference: str) -> None:
+        self._validate_preference(preference)
         self.preferences.add(preference)
         self.events.append(f"opt_in:{preference}")
 
     def revoke(self, preference: str) -> None:
+        self._validate_preference(preference)
         self.preferences.discard(preference)
         self.events.append(f"revoke:{preference}")
 
