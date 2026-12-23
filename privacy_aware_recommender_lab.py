@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from math import isfinite
 
 
 @dataclass(frozen=True)
@@ -17,8 +18,22 @@ def recommend(
     min_cohort_support: int = 5,
     top_k: int = 5,
 ) -> list[tuple[str, float]]:
-    if min_cohort_support < 1:
-        raise ValueError("min_cohort_support must be >= 1")
+    if isinstance(min_cohort_support, bool) or not isinstance(min_cohort_support, int) or min_cohort_support < 1:
+        raise ValueError("min_cohort_support must be an integer >= 1")
+    if isinstance(top_k, bool) or not isinstance(top_k, int) or top_k < 0:
+        raise ValueError("top_k must be an integer >= 0")
+    item_ids = [item.item_id for item in items]
+    if len(item_ids) != len(set(item_ids)):
+        raise ValueError("item ids must be unique")
+    for item in items:
+        if not isinstance(item.item_id, str) or not item.item_id.strip():
+            raise ValueError("item ids must be non-empty strings")
+        if isinstance(item.cohort_support, bool) or not isinstance(item.cohort_support, int) or item.cohort_support < 0:
+            raise ValueError("cohort support must be a non-negative integer")
+        if any(not isinstance(feature, str) or not feature.strip() for feature in item.features):
+            raise ValueError("item features must be non-empty strings")
+    if any(not isinstance(preference, str) or not preference.strip() for preference in opted_in_preferences):
+        raise ValueError("opted-in preferences must be non-empty strings")
 
     results: list[tuple[str, float]] = []
     for item in items:
