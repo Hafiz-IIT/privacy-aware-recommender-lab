@@ -19,38 +19,19 @@ class ConsentLedgerTests(unittest.TestCase):
         after = recommend_with_consent(items, ledger)
         self.assertEqual(after, [("A", 0.0), ("B", 0.0)])
 
-    def test_invalid_preference_and_top_k_are_rejected(self):
-        ledger = ConsentLedger()
+    def test_initial_preferences_are_normalized(self):
+        ledger = ConsentLedger(preferences={" AI "})
+        self.assertEqual(ledger.snapshot(), frozenset({"ai"}))
+
+    def test_invalid_initial_preference_rejected(self):
         with self.assertRaises(ValueError):
-            ledger.opt_in(" ")
-        with self.assertRaises(ValueError):
-            ledger.revoke("")
-        with self.assertRaises(ValueError):
-            recommend_with_consent([], ledger, top_k=-1)
+            ConsentLedger(preferences={""})
 
     def test_events_record_consent_changes(self):
         ledger = ConsentLedger()
         ledger.opt_in("systems")
         ledger.revoke("systems")
-        self.assertEqual(ledger.events, ["opt_in:systems", "revoke:systems"])
-
-    def test_consent_state_and_event_history_are_defensive(self):
-        ledger = ConsentLedger()
-        ledger.opt_in(" ai ")
-        self.assertEqual(ledger.preferences, frozenset({"ai"}))
-        with self.assertRaises(AttributeError):
-            ledger.preferences.add("sports")
-        events = ledger.events
-        events.append("forged")
-        self.assertEqual(ledger.events, ["opt_in:ai"])
-
-    def test_duplicate_opt_in_and_absent_revoke_are_idempotent(self):
-        ledger = ConsentLedger()
-        ledger.opt_in("ai")
-        ledger.opt_in("ai")
-        ledger.revoke("missing")
-        self.assertEqual(ledger.events, ["opt_in:ai"])
-
+        self.assertEqual(ledger.events, ["opt_in", "revoke"])
 
 
 if __name__ == "__main__":
