@@ -34,6 +34,24 @@ class ConsentLedgerTests(unittest.TestCase):
         ledger.revoke("systems")
         self.assertEqual(ledger.events, ["opt_in:systems", "revoke:systems"])
 
+    def test_consent_state_and_event_history_are_defensive(self):
+        ledger = ConsentLedger()
+        ledger.opt_in(" ai ")
+        self.assertEqual(ledger.preferences, frozenset({"ai"}))
+        with self.assertRaises(AttributeError):
+            ledger.preferences.add("sports")
+        events = ledger.events
+        events.append("forged")
+        self.assertEqual(ledger.events, ["opt_in:ai"])
+
+    def test_duplicate_opt_in_and_absent_revoke_are_idempotent(self):
+        ledger = ConsentLedger()
+        ledger.opt_in("ai")
+        ledger.opt_in("ai")
+        ledger.revoke("missing")
+        self.assertEqual(ledger.events, ["opt_in:ai"])
+
+
 
 if __name__ == "__main__":
     unittest.main()
