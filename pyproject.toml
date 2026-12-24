@@ -11,4 +11,4 @@ license={text="MIT"}
 authors=[{name="Syed Hafiz Ali"}]
 
 [tool.setuptools]
-py-modules=["privacy_aware_recommender_lab"]
+py-modules=["privacy_aware_recommender_lab", "consent_ledger"]
