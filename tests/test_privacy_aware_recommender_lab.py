@@ -1,9 +1,21 @@
 import unittest
 
-from privacy_aware_recommender_lab import Item, recommend
+from privacy_aware_recommender_lab import Item, item_from_private_support, recommend
+import random
 
 
 class PrivacyAwareRecommenderTests(unittest.TestCase):
+    def test_item_can_use_locally_privatized_cohort_support(self):
+        reports = [True] * 100 + [False] * 20
+        item, privacy = item_from_private_support(
+            "private-item", frozenset({"ai"}), reports,
+            epsilon=2.0, rng=random.Random(5),
+        )
+        self.assertGreaterEqual(item.cohort_support, 0)
+        self.assertLessEqual(item.cohort_support, len(reports))
+        self.assertEqual(privacy["epsilon_per_binary_report"], 2.0)
+        self.assertNotIn("raw_reports", privacy)
+
     def test_preference_overlap_ranks_item(self):
         items = [
             Item("A", frozenset({"ai", "systems"}), 10),
