@@ -16,4 +16,19 @@ jobs:
         with:
           python-version: "3.11"
       - name: Run deterministic tests
+        id: tests
         run: python -m unittest discover -s tests -v
+      - name: Run randomized-response epsilon sweep
+        id: experiment
+        run: python run_epsilon_sweep.py
+      - name: Upload privacy-utility sweep
+        if: steps.experiment.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: recommender-randomized-response-epsilon-sweep
+          path: results/randomized_response_epsilon_sweep.json
+          if-no-files-found: error
+          retention-days: 90
+      - name: Fail workflow when tests or experiment fail
+        if: steps.tests.outcome != 'success' || steps.experiment.outcome != 'success'
+        run: exit 1
