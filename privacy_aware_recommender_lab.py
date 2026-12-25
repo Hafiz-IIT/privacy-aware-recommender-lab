@@ -1,7 +1,9 @@
 """Preference-overlap recommender prototype.
 
-cohort_support is a supplied count, not a privacy guarantee. This module does
-not implement differential privacy, secure aggregation, or cohort verification.
+The ranking core consumes a supplied cohort-support count. Optional
+single-bit epsilon-local randomized response is implemented separately in
+randomized_response.py; this module does not provide secure aggregation,
+authenticated cohort membership, or end-to-end privacy composition.
 """
 
 from __future__ import annotations
@@ -66,3 +68,19 @@ if __name__ == "__main__":
         Item("B", frozenset({"design"}), 20),
     ]
     print(recommend(items, opted_in_preferences={"ai", "systems"}))
+
+
+def item_from_private_support(
+    item_id: str,
+    features: frozenset[str],
+    support_reports: list[bool],
+    *,
+    epsilon: float,
+    rng=None,
+) -> tuple[Item, dict]:
+    """Construct an item using a locally privatized binary cohort count."""
+    from randomized_response import privatize_support_reports
+
+    report = privatize_support_reports(support_reports, epsilon, rng=rng)
+    item = Item(item_id, features, report["clipped_support_count"])
+    return item, report
