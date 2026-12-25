@@ -26,7 +26,7 @@ class RandomizedResponseTests(unittest.TestCase):
         self.assertAlmostEqual(result["raw_unbiased_support_estimate"], 7000, delta=250)
         self.assertEqual(result["participant_count"], 10000)
         self.assertNotIn("raw_reports", result)
-        self.assertIn("composition", result["composition_warning"])
+        self.assertIn("compose", result["composition_warning"])
 
     def test_zero_epsilon_cannot_identify_true_count(self):
         with self.assertRaises(ValueError):
