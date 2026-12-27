@@ -24,3 +24,8 @@ What utility/privacy trade-off emerges when recommendations are limited to expli
 ## Privacy-utility experiment
 
 `run_epsilon_sweep.py` evaluates binary randomized response on a synthetic 1,000-person cohort with 30% true support, across six epsilon values and 100 independent random seeds. It reports raw unbiased estimator MAE/RMSE/bias and the bias introduced by clipping the count to the valid cohort range. CI executes and archives all per-seed results. The guarantee is epsilon-local DP for one binary report per participant; repeated reports compose. This is not an end-to-end private recommender or a production privacy audit.
+
+
+## Prevalence and analytic-variance sensitivity
+
+`run_prevalence_sweep.py` evaluates 1,000 participants at true support rates 10%, 30%, 50% and 80%, six epsilon values, and 100 seeds. For the unbiased estimator, analytic variance is (N p(1-p)/(2p-1)^2), where (p=1/(1+e^{-\epsilon})). The experiment reports empirical variance-to-analytic-variance ratios, raw estimator bias/RMSE, and clipping bias. It tests whether the estimator matches its known sampling variance and how clipping behaves at different prevalences. One-shot local-DP guarantees and composition limits remain unchanged.
