@@ -47,3 +47,8 @@ python -m unittest discover -s tests -v
 This is a controlled recommendation prototype, not a privacy certification or production recommender.
 
 Related: [Predictive Intelligence Platform](https://github.com/Hafiz-IIT/predictive-intelligence-platform) · [Memory Governor](https://github.com/Hafiz-IIT/memory-governor)
+
+
+## Prevalence sensitivity and analytic variance
+
+A second experiment varies true cohort prevalence over 10%, 30%, 50% and 80% at the same six epsilon values and 100 seeds. It compares the empirical variance of the unbiased count estimator against the analytic variance N p(1-p)/(2p-1)^2, and reports raw-estimator bias plus prevalence-dependent clipping bias. CI archives the per-seed results. This remains a one-shot binary-report simulation, not an end-to-end recommender or privacy audit.
