@@ -23,3 +23,8 @@
 
 ## Boundary
 This is not differential privacy, federated learning, k-anonymity certification, or a production recommender. The privacy behavior is a design constraint, not a formal guarantee.
+
+
+## Prevalence sensitivity added
+
+The new prevalence sweep varies true support over 10%, 30%, 50% and 80%, compares empirical and analytic estimator variance across epsilon, and reports clipping bias. Results are archived with the original epsilon sweep; no production privacy claim is added.
